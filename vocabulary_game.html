@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Match Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+        .card {
+            display: inline-block;
+            width: 100px;
+            height: 100px;
+            margin: 10px;
+            background-color: white;
+            border: 2px solid #007BFF;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            line-height: 100px;
+            font-size: 18px;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: scale(1.1);
+        }
+        #score {
+            font-size: 24px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Davy's Classroom: Match the Words with Images!</h1>
+
+<div id="game-container"></div>
+<div id="score">Score: 0</div>
+
+<script>
+    const words = [
+        "Pocket", "Football", "Balloon", "Playground",
+        "Carrot", "Farmyard", "Thunder", "Bedroom", 
+        "Sunset", "Starfish"
+    ];
+    
+    const images = [
+        "pocket.jpeg", "football.jpeg", "ballon.jpeg", "playground.jpeg",
+        "carrot.jpeg", "farmyard.jpeg", "thunder.jpeg", "bedroom.jpeg", 
+        "sunset.jpeg", "starfish.jpeg"
+    ];
+
+    let score = 0;
+    let selectedWord = null;
+    let selectedImage = null;
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function createCard(content, type) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        if (type === 'word') {
+            card.innerHTML = content;
+            card.setAttribute('data-type', 'word');
+            card.setAttribute('data-content', content);
+        } else {
+            card.innerHTML = `<img src="${content}" alt="${content}" style="width:100%; height:100%;">`;
+            card.setAttribute('data-type', 'image');
+            card.setAttribute('data-content', content.split('.')[0]); // Use the name without extension
+        }
+        card.onclick = () => handleCardClick(card);
+        return card;
+    }
+
+    function handleCardClick(card) {
+        if (card.style.backgroundColor === "lightgreen") return; // Already matched
+
+        if (card.getAttribute('data-type') === 'word') {
+            selectedWord = card.getAttribute('data-content');
+            card.style.backgroundColor = "lightblue"; // Select word
+        } else {
+            selectedImage = card.getAttribute('data-content');
+            card.style.backgroundColor = "lightcoral"; // Select image
+        }
+
+        if (selectedWord && selectedImage) {
+            checkMatch(selectedWord, selectedImage);
+        }
+    }
+
+    function checkMatch(word, image) {
+        if (word.toLowerCase() === image.toLowerCase()) {
+            score++;
+            document.getElementById('score').innerText = `Score: ${score}`;
+            const matchedCards = document.querySelectorAll(`.card[data-content='${word}']`);
+            matchedCards.forEach(card => card.style.backgroundColor = "lightgreen");
+        } else {
+            const allCards = document.querySelectorAll('.card');
+            allCards.forEach(card => {
+                if (card.style.backgroundColor !== "lightgreen") {
+                    card.style.backgroundColor = "white"; // Reset color
+                }
+            });
+        }
+
+        // Reset selections
+        selectedWord = null;
+        selectedImage = null;
+    }
+
+    function initGame() {
+        shuffle(words);
+        shuffle(images);
+        const gameContainer = document.getElementById('game-container');
+
+        words.forEach(word => gameContainer.appendChild(createCard(word, 'word')));
+        images.forEach(image => gameContainer.appendChild(createCard(image, 'image')));
+    }
+
+    initGame();
+</script>
+
+</body>
+</html>
